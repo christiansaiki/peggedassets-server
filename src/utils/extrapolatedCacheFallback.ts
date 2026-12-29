@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { chainUtils } from '@defillama/sdk';
 import peggedAssets from '../peggedData/peggedData';
 
 const DEFAULT_MAX_LOOKBACK_SECONDS =
@@ -80,7 +81,12 @@ export async function getClosestSnapshotForChain(
 
     const normalizedChain = normalizeName(chain);
     if (adapterData.chainBalances) {
-      const match = Object.keys(adapterData.chainBalances).find(c => normalizeName(c) === normalizedChain);
+      const keys = Object.keys(adapterData.chainBalances);
+      let match = keys.find(c => normalizeName(c) === normalizedChain);
+      if (!match) {
+        const label = chainUtils.getChainLabelFromKey(chain);
+        if (keys.includes(label)) match = label;
+      }
       if (match) {
         const chainData = adapterData.chainBalances[match];
         if (Array.isArray(chainData.tokens) && chainData.tokens.length > 0) {
